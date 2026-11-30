@@ -99,8 +99,8 @@ func (s *Server) handleIngestEvent(w http.ResponseWriter, r *http.Request) {
 
 	s.materializer.noteEvent(storeID, ev.Type)
 
-	// Forward result events to logstack
-	if ev.Type == msg.EventResult && ev.Result != nil {
+	// Forward result events to logstack, when a forwarder is configured.
+	if s.forwarder != nil && ev.Type == msg.EventResult && ev.Result != nil {
 		s.forwarder.Forward(ev)
 	}
 

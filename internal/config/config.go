@@ -38,7 +38,9 @@ const (
 // The values in force with nothing set.
 const (
 	DefaultListenAddress = ":8175"
-	DefaultLogstackURL   = "http://localhost:8081"
+	// DefaultLogstackURL is empty: with nothing set, no result statistics
+	// are forwarded. The old default, :8081, was bookstack's port.
+	DefaultLogstackURL = ""
 )
 
 // Config is the configuration the command runs on, read from a Registry.
@@ -71,7 +73,7 @@ func SettingDefinitions() []servicesettings.Definition {
 		{Key: SettingDatabasePath, EnvironmentVariable: "LOG_STORE_DB_PATH", Kind: msg.ServiceSettingKindPath, ValueType: msg.ServiceSettingValueTypeString, Default: DefaultDatabasePath(), Required: true,
 			Description: "The SQLite file that holds every session event. Changing it starts the service on whatever database is there, or a new empty one; the old events stay where they were."},
 		{Key: SettingLogstackURL, EnvironmentVariable: "LOG_STORE_LOGSTACK_URL", Kind: msg.ServiceSettingKindWiring, ValueType: msg.ServiceSettingValueTypeString, Default: DefaultLogstackURL,
-			Description: "Where logstack answers. Result statistics are forwarded there; a wrong address drops every one of them, which the startup probe and /health report."},
+			Description: "Where logstack answers. Result statistics are forwarded there; empty, the default, forwards nothing, and the start says so. A wrong address drops every one of them, which the startup probe and /health report."},
 	}
 }
 

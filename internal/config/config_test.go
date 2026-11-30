@@ -14,16 +14,15 @@ import (
 	"github.com/kayushkin/llm-bridge/servicesettings"
 )
 
-// The registry gives the command what envOr gave it before 2026-09-20: ":8175",
-// ~/.config/log-store/events.db and http://localhost:8081 with nothing set, and
-// the operator's values when they are.
+// The registry gives the command ":8175", ~/.config/log-store/events.db and no
+// logstack URL with nothing set, and the operator's values when they are.
 func TestLoadReadsTheSameValuesItAlwaysDid(t *testing.T) {
 	t.Setenv("HOME", "/home/someone")
 	unset, err := NewSettingsRegistry(servicesettings.MapEnvironment(map[string]string{}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := Load(unset), (Config{ListenAddr: ":8175", DBPath: "/home/someone/.config/log-store/events.db", LogstackURL: "http://localhost:8081"}); got != want {
+	if got, want := Load(unset), (Config{ListenAddr: ":8175", DBPath: "/home/someone/.config/log-store/events.db", LogstackURL: ""}); got != want {
 		t.Errorf("Load with nothing set = %+v, want %+v", got, want)
 	}
 	if err := unset.CheckRequired(); err != nil {
@@ -48,7 +47,7 @@ func TestLoadReadsTheSameValuesItAlwaysDid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := Load(empty); got.ListenAddr != ":8175" || got.LogstackURL != "http://localhost:8081" {
+	if got := Load(empty); got.ListenAddr != ":8175" || got.LogstackURL != "" {
 		t.Errorf("empty variables: %+v", got)
 	}
 }

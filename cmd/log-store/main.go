@@ -27,11 +27,16 @@ func main() {
 	}
 	defer s.Close()
 
-	forwarder := ls.NewForwarder(cfg.LogstackURL)
-	// Probe logstack before serving. A URL pointing at the wrong service used
-	// to be invisible until it had already dropped thousands of results, one
-	// identical 404 at a time.
-	forwarder.Preflight()
+	var forwarder *ls.Forwarder
+	if cfg.LogstackURL == "" {
+		log.Printf("[log-store] %s is empty, so no result statistics go to logstack", config.SettingLogstackURL)
+	} else {
+		forwarder = ls.NewForwarder(cfg.LogstackURL)
+		// Probe logstack before serving. A URL pointing at the wrong service used
+		// to be invisible until it had already dropped thousands of results, one
+		// identical 404 at a time.
+		forwarder.Preflight()
+	}
 	srv := server.New(s, forwarder, settings)
 
 	// Index the turns of every session written before the turn index existed,

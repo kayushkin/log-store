@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -157,5 +158,22 @@ func TestHealthAnswersWithoutAForwarder(t *testing.T) {
 	fwd := forwardingBlock(t, body)
 	if fwd["target_url"] != "" {
 		t.Fatalf("target_url = %v, want \"\" — an empty target is how a reader tells there is no forwarder", fwd["target_url"])
+	}
+}
+
+// TestIngestingAResultWithoutAForwarderStoresIt pins the off switch: an empty
+// logstack_url builds no forwarder, and a result event must still be stored
+// rather than panic on the nil forwarder.
+func TestIngestingAResultWithoutAForwarderStoresIt(t *testing.T) {
+	srv, _ := newTestServer(t)
+
+	body, err := json.Marshal(resultEvent())
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/events", bytes.NewReader(body)))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("POST /api/v1/events = %d with no forwarder, want 201 (body %q)", rec.Code, rec.Body.String())
 	}
 }

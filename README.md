@@ -4,8 +4,9 @@ Durable event log for the [llm-bridge](https://github.com/kayushkin/llm-bridge) 
 
 Persists every `msg.Event` from agent sessions into SQLite, the only record of what
 happened. Each event is placed in its turn as it is stored, each turn's reading page
-is built once and stored, and pages are served from those rows. Forwards result
-statistics to [logstack](https://github.com/kayushkin/logstack).
+is built once and stored, and pages are served from those rows. It can forward result
+statistics to [logstack](https://github.com/kayushkin/logstack), when
+`LOG_STORE_LOGSTACK_URL` names one.
 
 ```
   llm-bridge-server (or any HTTP client)
@@ -128,7 +129,7 @@ All configuration is via environment variables.
 |----------|---------|-------------|
 | `LOG_STORE_LISTEN_ADDR` | `:8175` | HTTP listen address |
 | `LOG_STORE_DB_PATH` | `~/.config/log-store/events.db` | SQLite database path |
-| `LOG_STORE_LOGSTACK_URL` | `http://localhost:8081` | Logstack URL for forwarding result statistics |
+| `LOG_STORE_LOGSTACK_URL` | empty | Logstack URL for forwarding result statistics; empty forwards nothing |
 
 All three are declared once in `internal/config` with llm-bridge `servicesettings`, and
 `GET /settings` describes them with the value in force. A new variable is declared there or
@@ -138,14 +139,11 @@ misspelling, and stops the service at startup; `deploy.sh` checks the running se
 environment for one before it stops it. Declare nothing `Editable` and no secret: every route
 here is open.
 
-> ⚠️ **The default matches logstack's *code* default, not necessarily your deployment.**
-> logstack reads `LOGSTACK_PORT` and defaults it to `8081`; if your logstack unit
-> overrides that port, `LOG_STORE_LOGSTACK_URL` must be overridden to match. On this
-> host logstack runs on `8088` and `8081` belongs to bookstack, so the default pointed
-> log-store at the wrong service entirely — 8,088 result events were POSTed to the book
-> library and 404'd away between 2026-09-02 and 2026-09-04. `log-store.service` now
-> sets `8088` explicitly. Startup runs a preflight probe that says so loudly if the
-> configured URL is not a logstack.
+> **The default forwards nothing.** It used to be logstack's *code* default, `8081`,
+> which on a host that moved logstack pointed log-store at another service:
+> 8,088 result events were POSTed to it and 404'd away between 2026-09-02 and
+> 2026-09-04. When `LOG_STORE_LOGSTACK_URL` is set, startup runs a preflight probe that
+> says so loudly if the configured URL is not a logstack.
 
 ## Storage
 
